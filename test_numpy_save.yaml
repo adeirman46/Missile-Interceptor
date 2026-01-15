@@ -1,0 +1,18 @@
+path:
+  path_type: waypoints
+  name: test_numpy_path
+  speed: 300.0
+  duration: 60.0
+  start_position:
+  - 0.0
+  - 0.0
+  - 0.0
+  waypoints:
+  - - 0.0
+    - 0.0
+    - 0.0
+  - - 100.0
+    - 100.0
+    - 100.0
+  interpolation: cubic_spline
+  loop: false

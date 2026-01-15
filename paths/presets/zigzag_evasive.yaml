@@ -1,0 +1,12 @@
+# Zigzag Evasive Pattern
+# Sharp turns to evade interceptors
+
+path:
+  path_type: zigzag
+  name: zigzag_evasive
+  speed: 350.0
+  duration: 50.0
+  start_position: [12000.0, 0.0, 2500.0]
+  heading: 3.34  # Slightly angled approach
+  zigzag_amplitude: 600.0
+  zigzag_period: 3.0

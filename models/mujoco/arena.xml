@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="missile_arena">
+    <compiler angle="radian" coordinate="local" meshdir="../../assets/stl"/>
+    
+    <option timestep="0.001" gravity="0 0 -9.81" integrator="RK4">
+        <flag warmstart="enable"/>
+    </option>
+    
+    <visual>
+        <headlight ambient="0.4 0.4 0.4" diffuse="0.9 0.9 0.9"/>
+        <quality shadowsize="4096"/>
+        <global fovy="60" azimuth="45" elevation="-30"/>
+        <scale framelength="100" framewidth="5"/>
+    </visual>
+    
+    <asset>
+        <texture type="skybox" builtin="gradient" rgb1="0.4 0.6 0.8" rgb2="0.1 0.15 0.3" width="512" height="512"/>
+        <texture name="grid" type="2d" builtin="checker" rgb1="0.2 0.35 0.2" rgb2="0.15 0.25 0.15" width="512" height="512"/>
+        <material name="ground" texture="grid" texrepeat="500 500" reflectance="0.05"/>
+        <material name="missile_red" rgba="1 0.15 0.1 1" emission="0.3"/>
+        <material name="missile_blue" rgba="0.1 0.4 1 1" emission="0.3"/>
+        <material name="fin" rgba="0.5 0.5 0.5 1"/>
+        <material name="nose_red" rgba="1 0.6 0.1 1" emission="0.5"/>
+        <material name="nose_blue" rgba="0.3 0.7 1 1" emission="0.5"/>
+        <material name="exhaust" rgba="1 0.5 0 0.8" emission="1"/>
+        <material name="uav_body" rgba="0.9 0.2 0.15 1" emission="0.2"/>
+        <material name="interceptor_body" rgba="0.15 0.4 0.9 1" emission="0.2"/>
+        
+        <!-- STL Meshes for realistic visualization -->
+        <mesh name="uav_mesh" file="uav.stl" scale="10 10 10"/>
+        <mesh name="missile_mesh" file="missile.stl" scale="8 8 8"/>
+    </asset>
+    
+    <worldbody>
+        <!-- Ground -->
+        <geom name="ground" type="plane" size="100000 100000 1" material="ground"/>
+        
+        <!-- Lighting -->
+        <light name="sun" directional="true" pos="5000 5000 10000" dir="-0.3 -0.3 -1" diffuse="1 1 0.95"/>
+        <light name="fill" directional="true" pos="-3000 0 5000" dir="0.5 0 -0.5" diffuse="0.4 0.4 0.5"/>
+        
+        <!-- Target UAV (RED) - Using STL mesh -->
+        <body name="target_missile" pos="5000 0 1500" euler="0 1.57 0">
+            <joint name="target_joint" type="free"/>
+            <!-- STL mesh geometry for UAV -->
+            <geom name="target_body" type="mesh" mesh="uav_mesh" material="uav_body" mass="500"/>
+            <!-- Fallback collision geometry - RESIZED to logical units (meters) -->
+            <geom name="target_collision" type="cylinder" size="0.25 2.0" rgba="0 0 0 0" contype="1" conaffinity="1"/>
+        </body>
+        
+        <!-- Interceptor Missile (BLUE) - Using STL mesh -->
+        <body name="interceptor_missile" pos="0 0 800" euler="0 1.57 0">
+            <joint name="interceptor_joint" type="free"/>
+            <!-- STL mesh geometry for missile -->
+            <geom name="interceptor_body" type="mesh" mesh="missile_mesh" material="interceptor_body" mass="200"/>
+            <!-- Fallback collision geometry - RESIZED to logical units (meters) -->
+            <geom name="interceptor_collision" type="cylinder" size="0.15 1.5" rgba="0 0 0 0" contype="1" conaffinity="1"/>
+            <!-- Exhaust flame effect -->
+            <geom name="exhaust" type="sphere" size="0.2" pos="0 0 -1.8" material="exhaust"/>
+            
+            <!-- Seeker camera -->
+            <camera name="seeker_cam" pos="0 0 1.6" xyaxes="0 -1 0 0 0 1" fovy="30"/>
+        </body>
+        
+        <!-- Tracking camera - follows interceptor from behind -->
+        <camera name="tracking_cam" mode="trackcom" target="interceptor_missile" 
+                pos="-500 0 200" xyaxes="0 -1 0 0.2 0 1"/>
+        
+        <!-- Wide view camera for overview -->
+        <camera name="overview_cam" pos="2500 -3000 2000" xyaxes="1 0 0 0 0.5 1"/>
+    </worldbody>
+    
+    <actuator>
+        <!-- Main thrust -->
+        <general name="main_thrust" joint="interceptor_joint" gear="1 0 0 0 0 0" ctrlrange="0 35000"/>
+        <!-- Attitude control -->
+        <position name="fin_pitch_up" joint="interceptor_joint" gear="0 0 0 0 1 0" kp="100" ctrlrange="-0.8 0.8"/>
+        <position name="fin_pitch_down" joint="interceptor_joint" gear="0 0 0 0 1 0" kp="100" ctrlrange="-0.8 0.8"/>
+        <position name="fin_yaw_left" joint="interceptor_joint" gear="0 0 0 0 0 1" kp="100" ctrlrange="-0.8 0.8"/>
+        <position name="fin_yaw_right" joint="interceptor_joint" gear="0 0 0 0 0 1" kp="100" ctrlrange="-0.8 0.8"/>
+    </actuator>
+</mujoco>

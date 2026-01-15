@@ -1,0 +1,10 @@
+# Straight Line Attack Path
+# Simple approach toward the origin
+
+path:
+  path_type: straight
+  name: straight_line_attack
+  speed: 400.0
+  duration: 45.0
+  start_position: [15000.0, 0.0, 3000.0]
+  heading: 3.14159  # π = toward -X (origin)
